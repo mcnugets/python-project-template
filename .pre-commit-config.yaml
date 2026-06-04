@@ -1,0 +1,115 @@
+# .pre-commit-config.yaml
+# To use `uv` for blazing-fast hook installation, run:
+# PRE_COMMIT_USE_UV=1 pre-commit install && PRE_COMMIT_USE_UV=1 pre-commit run --all-files
+
+default_language_version:
+  python: python3.13
+
+repos:
+  # ── Core file hygiene ──────────────────────────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: debug-statements # catches stray breakpoint() / pdb
+      - id: check-docstring-first
+      - id: detect-private-key
+
+  - repo: https://github.com/pre-commit/pygrep-hooks
+    rev: v1.10.0
+    hooks:
+      - id: python-no-eval # Flags eval() usage
+
+  # ── Secrets scanning ───────────────────────────────────────────────────────
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  # ── Ruff: linting + formatting (replaces black, isort, flake8, pyupgrade) ──
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.10
+    hooks:
+      - id: ruff
+        args: ["--fix", "--exit-non-zero-on-fix"]
+      - id: ruff-format
+
+  # ── Type checking ──────────────────────────────────────────────────────────
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.14.1
+    hooks:
+      - id: mypy
+        additional_dependencies:
+          - pydantic>=2.0
+
+  - repo: https://github.com/facebook/pyrefly-pre-commit
+    rev: 0.60.0 # Hook repository version
+    hooks:
+      - id: pyrefly-check
+        entry: .venv/bin/pyrefly check
+        language: system
+        pass_filenames: true # Required for full-project type checking
+        exclude: ^alembic/
+
+  # ── Security: static analysis ─────────────────────────────────────────────
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.8.3
+    hooks:
+      - id: bandit
+        args: ["-c", "pyproject.toml"]
+        exclude: tests/
+
+  # ── Dependency vulnerability scan ─────────────────────────────────────────
+  - repo: https://github.com/pypa/pip-audit
+    rev: v2.8.0
+    hooks:
+      - id: pip-audit
+        args:
+          [
+            "--ignore-vuln",
+            "GHSA-58qw-9mgm-455v",
+            "--ignore-vuln",
+            "GHSA-jp4c-xjxw-mgf9",
+          ]
+
+  # ── Commit message format ─────────────────────────────────────────────────
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.6.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, chore, docs, refactor, test, ci, perf, build]
+
+  # 1. The Expert: Handles secrets and credentials
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.0
+    hooks:
+      - id: gitleaks
+
+# Uncomment the following to enable the custom PII hook, KEEP IN MIND IT USES
+# CUSTOM SCRIPT, FOR THIS YOU MIGHT HAVE TO ADD IT YO YOUR HOOKS/ DIR
+# # 2. The Custom Policy: Handles your specific PII/Data leakage requirements
+# - repo: local
+#   hooks:
+#     - id: check-pii
+#       name: Scan for PII Leakage
+#       # Using 'system' means you must have 'presidio-analyzer'
+#       # and 'spacy' installed in your current venv.
+#       language: system
+#       entry: .venv/bin/python hooks/check_pii.py
+#       files: '\.(json|yaml|yml|toml|ini|txt|md|py)$'
+#       # 'pass_filenames: true' means files are passed as CLI arguments
+#       # and sys.argv[1:] in your script will catch them perfectly.
