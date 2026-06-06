@@ -7,7 +7,7 @@ A starting point for new Python projects.
 ### Prerequisites
 - Python 3.x installed.
 - Git installed.
-- A virtual environment tool (like `venv` or `conda`).
+- `uv` package manager installed. Install it from https://docs.astral.sh/uv/getting-started/
 
 ### Cloning the Template
 First, clone this template repository to your local machine:
@@ -17,33 +17,30 @@ git clone <template_repository_url>
 cd <your_project_name>
 ```
 
-### Setting up the Virtual Environment
-It's highly recommended to use a virtual environment to manage project dependencies and avoid conflicts with other Python projects.
-
-```bash
-# Navigate to the project root if not already there
-cd <your_project_name>
-
-# Using venv (common with Python 3.3+)
-python -m venv .venv
-
-# Activate the virtual environment
-# On macOS/Linux:
-source .venv/bin/activate
-
-# On Windows:
-# .venv\Scripts\activate
-```
-
 ### Installing Dependencies
-Once your virtual environment is active, install the required packages:
+Install the required packages using `uv`:
 
 ```bash
-pip install -e .
+uv sync
 ```
+
+This will create a virtual environment and install all dependencies from `pyproject.toml`.
 
 ## Usage
 Add your project-specific code in the `src` directory.
+
+## Running Code
+Run Python scripts with:
+
+```bash
+uv run python <script.py>
+```
+
+Or run any command within the virtual environment:
+
+```bash
+uv run <command>
+```
 
 ## Configuration
 Add any configuration files as needed (e.g., `config.json`, `.env`).
@@ -52,7 +49,7 @@ Add any configuration files as needed (e.g., `config.json`, `.env`).
 Run tests with:
 
 ```bash
-pytest
+uv run pytest
 ```
 
 ## License
