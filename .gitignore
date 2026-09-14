@@ -201,3 +201,9 @@ super_db.env
 .cursorindexingignore
 .specstory/
 state.vscdb
+
+# AI/IDE Tool Directories
+.rules/
+.antigravity/
+.opencode/
+.zed/
